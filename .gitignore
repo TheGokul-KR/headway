@@ -1,0 +1,21 @@
+# Gradle and Android Studio
+.gradle/
+.kotlin/
+.idea/
+**/build/
+local.properties
+*.iml
+captures/
+
+# Signing, local environment, and generated mobile binaries
+.env
+.env.*
+*.jks
+*.keystore
+*.apk
+*.aab
+*.hprof
+
+# OS metadata
+.DS_Store
+Thumbs.db
