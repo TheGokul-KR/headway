@@ -1,18 +1,19 @@
 # HEADWAY
 
-**Wheelchair control through head movement and voice**
+**Android companion for a head- and voice-controlled wheelchair**
 
-HEADWAY is the Android companion app for a powered-wheelchair engineering prototype. It analyzes head movements and spoken commands, shows device feedback, and provides a simulation for college demos. The intended hardware path sends requests to a Raspberry Pi 4, which relays them to an ESP32-S3 for the final movement decision.
+HEADWAY is the Android application for a powered-wheelchair engineering project. Its dashboard brings wheelchair status, camera views, on-device head-pose analysis, and Raspberry Pi connection setup into one place. The dashboard opens without a hardware connection, so you can check the phone and configure the bridge at your own pace.
 
-## What works today
+<img src="docs/assets/headway-dashboard.png" alt="HEADWAY Android dashboard showing wheelchair connection and status" width="340">
 
-| Area | Status |
-| --- | --- |
-| Android | Device check, offline dashboard, front/rear camera, neutral calibration, and tap-to-speak demo |
-| Pi connection | Configurable local TCP endpoint, v1 telemetry, timeout and reconnection. Live movement is disabled. |
-| Demo Mode | Simulated distance, obstacle, fault, connection, and emergency-stop scenarios. No Pi connection. |
-| Raspberry Pi 4 | Bridge implementation planned. [Pi component and setup](docs/components/raspberry-pi.md) |
-| ESP32-S3 | Firmware and hardware validation planned. [ESP32 component](docs/components/esp32-s3.md) |
+## Dashboard and hardware
+
+- **Wheelchair status** shows obstacle distances, battery level, and the ESP32-S3 connection when the bridge reports them.
+- **Camera and head pose** offers front-camera analysis, neutral-position calibration, and a rear-camera view.
+- **Voice input** shows recognized commands on phones with Android's on-device speech recognition.
+- **Raspberry Pi setup** saves the local bridge address and port. The app reconnects after a dropped connection and clears stale readings.
+
+Android connects to the Raspberry Pi 4 over Wi-Fi. The planned Pi-to-ESP32-S3 link uses UART, with the ESP32-S3 making the final movement decision. The current Android build receives v1 telemetry. Powered movement remains disabled pending integration and verification of the Pi bridge, ESP32-S3 firmware, and physical safety system. [System architecture](docs/SYSTEM_ARCHITECTURE.md)
 
 ## Run the Android app
 
@@ -24,28 +25,31 @@ Install Android Studio, JDK 17, Android SDK Platform 34, and Build Tools 34.0.0.
 
 On Windows, use `gradlew.bat` in place of `./gradlew`. The debug APK is generated under `app/build/outputs/apk/debug/`. [Android setup and troubleshooting](docs/ANDROID_SETUP_GUIDE.md)
 
-## Try the demo
+## Camera and microphone permissions
 
-1. Open the dashboard from **Device check**.
-2. Select **Demo Mode**, then **Start demo session**.
-3. Try a sample command or tap **Speak a command**. To try head pose, enable the front camera before starting the session and calibrate while looking straight ahead.
-4. Choose **Path blocked**, **Sensor fault**, **Bridge offline**, or **Physical stop**. Clear the scenario and deliberately start a new session to try movement again.
+During **Device check**, allow the camera and microphone to use those inputs. When the dashboard is open in the foreground, HEADWAY starts the front camera and listens for commands if Android's on-device speech recognizer is available. You can open the dashboard without granting either permission.
 
-<img src="docs/assets/demo-dashboard.png" alt="HEADWAY Android dashboard with clearly labelled simulated telemetry and the demo emergency stop" width="320">
+Open settings, leave the dashboard, or put the app in the background to pause capture. The app remembers your camera lens and input on/off choices for the current run. Automatic speech recognition stays on the phone, and HEADWAY stores and uploads no audio. Recognized commands appear as feedback in the dashboard.
 
 ## Connect a Pi telemetry bridge
 
-Open **Live telemetry → Set up Raspberry Pi**. Put the phone and Pi on the same local network, enter the bridge host and TCP port, and choose **Save and connect**. Port `8765` is the recovered v1 default. A connected bridge must send valid telemetry before the app shows any sensor values. [V1 protocol](docs/COMMUNICATION_PROTOCOL.md)
+1. Connect the phone and Pi to the same local network.
+2. From the dashboard, open **Raspberry Pi setup** and enter the bridge host and TCP port. The v1 default is `8765`.
+3. Select **Save and connect**. The dashboard shows readings as the bridge sends valid telemetry. [V1 protocol](docs/COMMUNICATION_PROTOCOL.md)
+
+## Practice without hardware
+
+Open **Practice** from the dashboard and start a session. Use sample commands or try head movement with the front camera and neutral calibration. If automatic listening is unavailable and the phone has a speech service, **Speak a command** can start a single recognition request. Choose a blocked path, sensor fault, bridge outage, or physical-stop scenario to see how the app responds. Practice uses simulated readings and runs with the Pi connection closed.
 
 ## Project map
 
 | Location | Contents |
 | --- | --- |
 | `app/` | Android application, resources, and JVM tests |
-| `docs/components/` | Android, Raspberry Pi, and ESP32 component pages |
+| `docs/components/` | [Android companion](docs/components/android.md), [Raspberry Pi bridge](docs/components/raspberry-pi.md), and [ESP32-S3 controller](docs/components/esp32-s3.md) |
 | `docs/` | Architecture, protocol, hardware prerequisites, control logic, safety, and testing |
 | `.github/workflows/` | Android build, test, and lint workflow |
 
-Future firmware directories can be added when there is actual Pi or ESP32 source. The component pages already document their proposed responsibilities and the details needed to integrate them.
+The Raspberry Pi and ESP32-S3 pages record the planned interfaces and the details needed for hardware integration.
 
 [Architecture](docs/SYSTEM_ARCHITECTURE.md) · [Hardware prerequisites](docs/HARDWARE_CONNECTION_GUIDE.md) · [Safety design](docs/SAFETY_DESIGN.md) · [Testing](docs/TESTING_REPORT.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Source recovery](docs/PROJECT_RECOVERY_REPORT.md)

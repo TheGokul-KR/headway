@@ -16,13 +16,14 @@ data class DashboardUiState(
     val savedHost: String = "",
     val savedPort: String = PiProtocol.DEFAULT_PORT.toString(),
     val demo: DemoState = DemoState(),
-    val camera: CameraFeed = CameraFeed.OFF,
-    val cameraNote: String = "Camera off",
+    val camera: CameraFeed = CameraFeed.FRONT,
+    val cameraNote: String = "Opening camera…",
     val pose: HeadPoseResult? = null,
     val neutral: HeadNeutral = HeadNeutral(),
     val sensitivity: HeadSensitivity = HeadSensitivity.BALANCED,
     val canCalibrate: Boolean = false,
     val calibrationNote: String? = null,
-    val voiceState: String = "Microphone idle",
+    val microphoneEnabled: Boolean = true,
+    val voiceState: String = "Microphone paused",
     val lastVoice: VoiceResult? = null
 )

@@ -30,7 +30,7 @@ data class DemoState(
     val active: Boolean = false,
     val appStop: Boolean = false,
     val command: WheelchairCommand = WheelchairCommand.HOLD,
-    val status: String = "Demo session inactive"
+    val status: String = "Practice session inactive"
 ) {
     val canStart: Boolean get() = scenario.permitsControl && !appStop && !active
 }
@@ -48,7 +48,7 @@ class DemoSession {
     fun scenario(scenario: DemoScenario, now: Long) {
         state = state.copy(scenario = scenario)
         if (!scenario.permitsControl) end(scenario.title, now)
-        else if (!state.active) end("Start a new demo session", now)
+        else if (!state.active) end("Start a new practice session", now)
     }
 
     fun start() {
@@ -97,12 +97,12 @@ class DemoSession {
 
     fun emergencyStop(now: Long) {
         state = state.copy(appStop = true)
-        end("Demo emergency stop active", now)
+        end("Simulated emergency stop active", now)
     }
 
     fun resetEmergencyStop(now: Long) {
         state = state.copy(appStop = false)
-        end("Start a new demo session", now)
+        end("Start a new practice session", now)
     }
 
     fun end(status: String, now: Long) {

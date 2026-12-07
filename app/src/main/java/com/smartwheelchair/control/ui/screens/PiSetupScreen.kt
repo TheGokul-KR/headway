@@ -62,8 +62,8 @@ fun PiSetupScreen(model: DashboardViewModel, onBack: () -> Unit) {
                 SupportText("Enter a host and a port between 1 and 65535.", color = MaterialTheme.colorScheme.error)
             }
             if (state.mode == AppMode.DEMO) {
-                SupportText("Demo Mode keeps the Pi connection off.")
-                Button(onClick = { model.selectMode(AppMode.TELEMETRY) }) { Text("Use live telemetry") }
+                SupportText("Practice keeps the Pi connection off.")
+                Button(onClick = { model.selectMode(AppMode.TELEMETRY) }) { Text("Enable Pi setup") }
             } else {
                 Button(
                     onClick = {

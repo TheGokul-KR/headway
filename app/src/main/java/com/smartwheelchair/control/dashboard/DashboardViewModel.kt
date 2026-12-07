@@ -60,8 +60,8 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     fun selectMode(mode: AppMode) {
         if (mode == mutableState.value.mode) return
         pi.disconnect()
-        leaveDashboard()
-        mutableState.update { it.copy(mode = mode) }
+        endDemo()
+        mutableState.update { it.copy(mode = mode, lastVoice = null) }
     }
 
     fun connect(endpoint: PiEndpoint): Boolean {
@@ -81,7 +81,7 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
 
     fun showCamera(feed: CameraFeed) {
         if (feed == mutableState.value.camera) return
-        if (demo.state.active) endDemo("Camera changed. Start a new demo session.")
+        if (demo.state.active) endDemo("Camera changed. Start a new practice session.")
         stableSince = null
         mutableState.update {
             it.copy(
@@ -119,7 +119,7 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
         val current = mutableState.value
         val pose = current.pose ?: return
         if (!current.canCalibrate || SystemClock.elapsedRealtime() - poseAt > 500) return
-        if (demo.state.active) endDemo("Calibrated. Start a new demo session.")
+        if (demo.state.active) endDemo("Calibrated. Start a new practice session.")
         mutableState.update {
             it.copy(neutral = HeadNeutral(pose.yawDeg, pose.pitchDeg), calibrationNote = "Neutral saved for this run")
         }
@@ -127,7 +127,7 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setSensitivity(sensitivity: HeadSensitivity) {
         if (sensitivity == mutableState.value.sensitivity) return
-        endDemo("Sensitivity changed. Start a new demo session.")
+        endDemo("Sensitivity changed. Start a new practice session.")
         settings.edit().putString("sensitivity", sensitivity.name).apply()
         mutableState.update { it.copy(sensitivity = sensitivity) }
     }
@@ -141,23 +141,33 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     fun startDemo() {
         if (mutableState.value.mode != AppMode.DEMO) return
         demo.start()
-        mutableState.update { it.copy(lastVoice = null, voiceState = "Microphone idle") }
+        mutableState.update { it.copy(lastVoice = null) }
         publishDemo()
     }
 
     fun onVoiceState(status: String) {
-        if (demo.state.active) mutableState.update { it.copy(voiceState = status) }
+        mutableState.update { it.copy(voiceState = status) }
     }
 
     fun onVoiceResult(result: VoiceResult) {
-        if (mutableState.value.mode != AppMode.DEMO || !demo.state.active) return
+        val command = result.command ?: return
+        if (!mutableState.value.microphoneEnabled) return
         mutableState.update { it.copy(lastVoice = result) }
-        result.command?.let { demo.voice(it, SystemClock.elapsedRealtime()) }
-        publishDemo()
+        if (mutableState.value.mode == AppMode.DEMO && demo.state.active) {
+            demo.voice(command, SystemClock.elapsedRealtime())
+            publishDemo()
+        }
     }
 
     fun sampleVoice(command: WheelchairCommand) {
-        onVoiceResult(VoiceResult(command, command.label))
+        if (mutableState.value.mode != AppMode.DEMO || !demo.state.active) return
+        mutableState.update { it.copy(lastVoice = VoiceResult(command, command.label)) }
+        demo.voice(command, SystemClock.elapsedRealtime())
+        publishDemo()
+    }
+
+    fun setMicrophoneEnabled(enabled: Boolean) {
+        mutableState.update { it.copy(microphoneEnabled = enabled, lastVoice = null) }
     }
 
     fun emergencyStop() {
@@ -172,7 +182,7 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
         publishDemo()
     }
 
-    fun endDemo(status: String = "Demo session ended") {
+    fun endDemo(status: String = "Practice session ended") {
         if (!demo.state.active) return
         demo.end(status, SystemClock.elapsedRealtime())
         publishDemo()
@@ -182,15 +192,14 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
         endDemo()
         stableSince = null
         mutableState.update {
-            it.copy(camera = CameraFeed.OFF, cameraNote = "Camera off", pose = null,
-                canCalibrate = false, calibrationNote = null, lastVoice = null)
+            it.copy(cameraNote = if (it.camera == CameraFeed.OFF) "Camera off" else "Opening camera…",
+                pose = null, canCalibrate = false, calibrationNote = null,
+                voiceState = "Microphone paused", lastVoice = null)
         }
     }
 
     private fun publishDemo() {
-        mutableState.update {
-            it.copy(demo = demo.state, voiceState = if (demo.state.active) it.voiceState else "Microphone idle")
-        }
+        mutableState.update { it.copy(demo = demo.state) }
     }
 
     override fun onCleared() {
