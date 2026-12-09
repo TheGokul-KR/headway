@@ -53,3 +53,4 @@ Open **Practice** from the dashboard and start a session. Use sample commands or
 The Raspberry Pi and ESP32-S3 pages record the planned interfaces and the details needed for hardware integration.
 
 [Architecture](docs/SYSTEM_ARCHITECTURE.md) · [Hardware prerequisites](docs/HARDWARE_CONNECTION_GUIDE.md) · [Safety design](docs/SAFETY_DESIGN.md) · [Testing](docs/TESTING_REPORT.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Source recovery](docs/PROJECT_RECOVERY_REPORT.md)
+0011
