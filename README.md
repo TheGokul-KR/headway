@@ -1,4 +1,4 @@
-# HEADWAY 11
+# HEADWAY 
 
 **Android companion for a head- and voice-controlled wheelchair**
 
